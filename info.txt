@@ -1,0 +1,6 @@
+Customer_Churn_Prediction/
+│
+├── venv/                          ← virtual environment (don't touch)
+├── churn_prediction.ipynb         ← your main notebook
+├── WA_Fn-UseC_-Telco-Customer-Churn.csv   ← dataset
+└── figures/                       ← we'll create this later for saving plots

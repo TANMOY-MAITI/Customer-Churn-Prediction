@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔮 Customer Churn Predictor</h1>
+        <p class="subtitle">Enter customer details to predict churn probability</p>
+
+        <div class="form-grid">
+
+            <!-- Basic Info -->
+            <div class="section">
+                <h3>👤 Basic Information</h3>
+
+                <label>Gender</label>
+                <select id="gender_Male">
+                    <option value="1">Male</option>
+                    <option value="0">Female</option>
+                </select>
+
+                <label>Senior Citizen</label>
+                <select id="SeniorCitizen">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+
+                <label>Partner</label>
+                <select id="Partner_Yes">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+
+                <label>Dependents</label>
+                <select id="Dependents_Yes">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+
+                <label>Tenure (Months)</label>
+                <input type="number" id="tenure" placeholder="e.g. 12" min="0" max="72">
+
+            </div>
+
+            <!-- Services -->
+            <div class="section">
+                <h3>📡 Services</h3>
+
+                <label>Phone Service</label>
+                <select id="PhoneService_Yes">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+
+                <label>Multiple Lines</label>
+                <select id="MultipleLines">
+                    <option value="no_service">No Phone Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label>Internet Service</label>
+                <select id="InternetService">
+                    <option value="dsl">DSL</option>
+                    <option value="fiber">Fiber Optic</option>
+                    <option value="no">No</option>
+                </select>
+
+                <label>Online Security</label>
+                <select id="OnlineSecurity">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label>Online Backup</label>
+                <select id="OnlineBackup">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+            </div>
+
+            <!-- More Services -->
+            <div class="section">
+                <h3>🛡️ Protection & Support</h3>
+
+                <label>Device Protection</label>
+                <select id="DeviceProtection">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label>Tech Support</label>
+                <select id="TechSupport">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label>Streaming TV</label>
+                <select id="StreamingTV">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+                <label>Streaming Movies</label>
+                <select id="StreamingMovies">
+                    <option value="no_service">No Internet Service</option>
+                    <option value="no">No</option>
+                    <option value="yes">Yes</option>
+                </select>
+
+            </div>
+
+            <!-- Billing -->
+            <div class="section">
+                <h3>💳 Billing & Contract</h3>
+
+                <label>Contract Type</label>
+                <select id="Contract">
+                    <option value="month">Month-to-Month</option>
+                    <option value="one">One Year</option>
+                    <option value="two">Two Year</option>
+                </select>
+
+                <label>Paperless Billing</label>
+                <select id="PaperlessBilling_Yes">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+
+                <label>Payment Method</label>
+                <select id="PaymentMethod">
+                    <option value="electronic">Electronic Check</option>
+                    <option value="mailed">Mailed Check</option>
+                    <option value="credit">Credit Card (Auto)</option>
+                    <option value="bank">Bank Transfer (Auto)</option>
+                </select>
+
+                <label>Monthly Charges ($)</label>
+                <input type="number" id="MonthlyCharges" placeholder="e.g. 65.50" step="0.01">
+
+                <label>Total Charges ($)</label>
+                <input type="number" id="TotalCharges" placeholder="e.g. 786.00" step="0.01">
+
+            </div>
+
+        </div>
+
+        <button onclick="predict()">🔮 Predict Churn</button>
+
+        <div id="result" class="result hidden"></div>
+
+    </div>
+
+    <script>
+        function predict() {
+            const ml = document.getElementById('MultipleLines').value;
+            const internet = document.getElementById('InternetService').value;
+            const security = document.getElementById('OnlineSecurity').value;
+            const backup = document.getElementById('OnlineBackup').value;
+            const device = document.getElementById('DeviceProtection').value;
+            const tech = document.getElementById('TechSupport').value;
+            const tv = document.getElementById('StreamingTV').value;
+            const movies = document.getElementById('StreamingMovies').value;
+            const contract = document.getElementById('Contract').value;
+            const payment = document.getElementById('PaymentMethod').value;
+
+            const data = {
+                SeniorCitizen: document.getElementById('SeniorCitizen').value,
+                tenure: document.getElementById('tenure').value,
+                MonthlyCharges: document.getElementById('MonthlyCharges').value,
+                TotalCharges: document.getElementById('TotalCharges').value,
+                gender_Male: document.getElementById('gender_Male').value,
+                Partner_Yes: document.getElementById('Partner_Yes').value,
+                Dependents_Yes: document.getElementById('Dependents_Yes').value,
+                PhoneService_Yes: document.getElementById('PhoneService_Yes').value,
+                PaperlessBilling_Yes: document.getElementById('PaperlessBilling_Yes').value,
+
+                'MultipleLines_No phone service': ml === 'no_service' ? 1 : 0,
+                'MultipleLines_Yes': ml === 'yes' ? 1 : 0,
+
+                'InternetService_Fiber optic': internet === 'fiber' ? 1 : 0,
+                'InternetService_No': internet === 'no' ? 1 : 0,
+
+                'OnlineSecurity_No internet service': security === 'no_service' ? 1 : 0,
+                'OnlineSecurity_Yes': security === 'yes' ? 1 : 0,
+
+                'OnlineBackup_No internet service': backup === 'no_service' ? 1 : 0,
+                'OnlineBackup_Yes': backup === 'yes' ? 1 : 0,
+
+                'DeviceProtection_No internet service': device === 'no_service' ? 1 : 0,
+                'DeviceProtection_Yes': device === 'yes' ? 1 : 0,
+
+                'TechSupport_No internet service': tech === 'no_service' ? 1 : 0,
+                'TechSupport_Yes': tech === 'yes' ? 1 : 0,
+
+                'StreamingTV_No internet service': tv === 'no_service' ? 1 : 0,
+                'StreamingTV_Yes': tv === 'yes' ? 1 : 0,
+
+                'StreamingMovies_No internet service': movies === 'no_service' ? 1 : 0,
+                'StreamingMovies_Yes': movies === 'yes' ? 1 : 0,
+
+                'Contract_One year': contract === 'one' ? 1 : 0,
+                'Contract_Two year': contract === 'two' ? 1 : 0,
+
+                'PaymentMethod_Credit card (automatic)': payment === 'credit' ? 1 : 0,
+                'PaymentMethod_Electronic check': payment === 'electronic' ? 1 : 0,
+                'PaymentMethod_Mailed check': payment === 'mailed' ? 1 : 0,
+            };
+
+            fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                const div = document.getElementById('result');
+                div.classList.remove('hidden', 'churn', 'no-churn', 'medium-risk');
+                if (result.error) {
+                    div.innerHTML = `❌ Error: ${result.error}`;
+                } else {
+                    if (result.risk_level === 'high') {
+                        div.classList.add('churn');
+                    } else if (result.risk_level === 'medium') {
+                        div.classList.add('medium-risk');
+                    } else {
+                        div.classList.add('no-churn');
+                    }
+                    div.innerHTML = `
+                        <h2>${result.message}</h2>
+                        <p>Churn Probability: <strong>${result.probability}%</strong></p>
+                        <p class="advice">${result.advice}</p>
+                    `;
+                }
+            })
+            .catch(err => {
+                document.getElementById('result').innerHTML = '❌ Something went wrong!';
+            });
+        }
+    </script>
+
+</body>
+</html>
